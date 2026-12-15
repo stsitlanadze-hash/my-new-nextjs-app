@@ -1,69 +1,151 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState, useEffect } from "react";
+
+export default function TestPage() {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    const data = localStorage.getItem("count");
+    if (data !== null) {
+      setCount(JSON.parse(data));
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("count", JSON.stringify(count));
+  }, [count]);
+
+  function sub() {
+    if (count === 0) return;
+    setCount(count - 1);
+  }
+
+  function add() {
+    setCount(count + 1);
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="bg">
+      <div className="card">
+        <h1>Counter</h1>
+        <div key={count} className="val">{count}</div>
+        <div className="row">
+          <button onClick={sub} className="b minus">
+            <img src="/minus.jpg" alt="" className="pic" />
+            <span className="sym">-</span>
+          </button>
+          <button onClick={add} className="b plus">
+            <img src="/plus.png" alt="" className="pic" />
+            <span className="sym">+</span>
+          </button>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
+
+      <style jsx>{`
+        .bg {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          min-height: 100vh;
+          background: linear-gradient(120deg, grey, black);
+          background-size: 150% 150%;
+          animation: moveBg 6s ease infinite alternate;
+        }
+        .card {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 15px;
+          padding: 35px 50px;
+          background: white;
+          border-radius: 14px;
+          box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+          transition: 0.2s;
+        }
+        .card:hover {
+          transform: translateY(-4px);
+        }
+        h1 {
+          margin: 0;
+          font-size: 24px;
+        }
+        .val {
+          font-size: 48px;
+          font-weight: bold;
+          animation: pop 0.2s ease;
+        }
+        .row {
+          display: flex;
+          gap: 12px;
+        }
+        .b {
+          position: relative;
+          overflow: hidden;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          width: 70px;
+          height: 70px;
+          font-size: 26px;
+          border: none;
+          border-radius: 10px;
+          cursor: pointer;
+          transition: 0.2s;
+        }
+        .sym {
+          position: relative;
+          z-index: 2;
+        }
+        .pic {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          opacity: 0;
+          transition: opacity 0.2s ease, transform 0.2s ease;
+          z-index: 1;
+        }
+        .minus {
+          background: #ffd6d6;
+          color: red;
+        }
+        .minus:hover {
+          background: red;
+          color: white;
+          transform: scale(1.1);
+        }
+        .minus:hover .pic {
+          opacity: 0.55;
+        }
+        .minus:active {
+          transform: scale(0.95);
+        }
+        .plus {
+          background: #d6e4ff;
+          color: blue;
+        }
+        .plus:hover {
+          background: blue;
+          color: white;
+          transform: scale(1.1);
+        }
+        .plus:hover .pic {
+          opacity: 0.55;
+        }
+        .plus:active {
+          transform: scale(0.95);
+        }
+        @keyframes moveBg {
+          0% { background-position: 0% 50%; }
+          100% { background-position: 100% 50%; }
+        }
+        @keyframes pop {
+          0% { transform: scale(0.8); }
+          100% { transform: scale(1); }
+        }
+      `}</style>
     </div>
   );
 }
